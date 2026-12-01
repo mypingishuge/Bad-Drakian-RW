@@ -1,8 +1,7 @@
 #define MANEATER_ENCOUNTER_INTERVAL (3 SECONDS)
 #define MANEATER_ENCOUNTER_LIMIT (60 SECONDS)
 #define MANEATER_ARMOR_DAMAGE 30
-#define MANEATER_EGGS_PER_STEP 2
-#define MANEATER_EGG_LIMIT 6
+#define MANEATER_EGG_LIMIT 12
 
 /obj/structure/flora/roguegrass/maneater
 	name = "grass"
@@ -245,9 +244,9 @@
 		if(!encounter_eggs_done)
 			var/egg_count = victim.implanted_egg_count()
 			if(egg_count < MANEATER_EGG_LIMIT)
-				var/implanted = victim.receive_implanted_eggs(min(MANEATER_EGGS_PER_STEP, MANEATER_EGG_LIMIT - egg_count), get_oviposition_egg_appearance(null, null))
+				var/implanted = victim.receive_implanted_eggs(1, get_oviposition_egg_appearance(null, null))
 				if(implanted)
-					to_chat(victim, span_love("I feel [implanted == 1 ? "an egg" : "[implanted] eggs"] settle heavily inside me."))
+					to_chat(victim, span_love("I feel an egg settle heavily inside me."))
 				egg_count += implanted
 			encounter_eggs_done = egg_count >= MANEATER_EGG_LIMIT
 		apply_maneater_encounter_effects(victim)
@@ -467,4 +466,4 @@
 #undef MANEATER_ENCOUNTER_INTERVAL
 #undef MANEATER_ENCOUNTER_LIMIT
 #undef MANEATER_ARMOR_DAMAGE
-#undef MANEATER_EGGS_PER_STEP
+#undef MANEATER_EGG_LIMIT
