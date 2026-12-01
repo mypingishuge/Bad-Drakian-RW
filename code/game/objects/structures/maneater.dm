@@ -261,7 +261,7 @@
 		next_delay = MANEATER_IMPLANT_INTERVAL
 	else
 		var/egg_count = victim.implanted_egg_count()
-		if(egg_count >= MANEATER_EGG_LIMIT || !victim.receive_implanted_eggs(1, get_oviposition_egg_appearance(null, null)))
+		if(egg_count >= MANEATER_EGG_LIMIT || !victim.receive_implanted_eggs(1, get_oviposition_egg_appearance(list("appearance" = "Small", "color" = COLOR_GREEN), null)))
 			end_maneater_encounter()
 			return
 		encounter_eggs_implanted++
