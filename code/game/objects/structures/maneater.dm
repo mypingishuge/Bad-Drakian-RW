@@ -1,4 +1,5 @@
 #define MANEATER_ENCOUNTER_INTERVAL (3 SECONDS)
+#define MANEATER_IMPLANT_INTERVAL (1 SECONDS)
 #define MANEATER_ENCOUNTER_LIMIT (60 SECONDS)
 #define MANEATER_ARMOR_DAMAGE 30
 #define MANEATER_EGG_LIMIT 12
@@ -222,6 +223,7 @@
 		end_maneater_encounter()
 		return
 
+	var/next_delay = MANEATER_ENCOUNTER_INTERVAL
 	var/obj/item/covering = find_encounter_covering(victim)
 	if(covering)
 		if(!clear_encounter_covering(victim, covering))
@@ -240,6 +242,7 @@
 		chest?.remove_bodypart_feature(underwear.undies_feature)
 		victim.underwear = null
 		to_chat(victim, span_warning("[src]'s tendrils pull off [underwear]."))
+		next_delay = MANEATER_IMPLANT_INTERVAL
 	else
 		if(!encounter_eggs_done)
 			var/egg_count = victim.implanted_egg_count()
@@ -253,8 +256,9 @@
 		if(encounter_eggs_done && encounter_effect_step >= 2)
 			end_maneater_encounter()
 			return
+		next_delay = MANEATER_IMPLANT_INTERVAL
 	if(encounter_victim == victim)
-		encounter_timer = addtimer(CALLBACK(src, PROC_REF(advance_maneater_encounter), victim), MANEATER_ENCOUNTER_INTERVAL, TIMER_STOPPABLE)
+		encounter_timer = addtimer(CALLBACK(src, PROC_REF(advance_maneater_encounter), victim), next_delay, TIMER_STOPPABLE)
 
 /obj/structure/flora/roguegrass/maneater/real/proc/find_encounter_covering(mob/living/carbon/human/victim)
 	for(var/obj/item/covering in victim.get_equipped_items(include_pockets = FALSE, include_beltslots = FALSE))
@@ -265,10 +269,6 @@
 /obj/structure/flora/roguegrass/maneater/real/proc/clear_encounter_covering(mob/living/carbon/human/victim, obj/item/covering)
 	if(HAS_TRAIT(covering, TRAIT_NODROP) || (covering.item_flags & DROPDEL))
 		return FALSE
-	// These spell effects vanish when unequipped.
-	if(istype(covering, /obj/item/clothing/suit/roguetown/dragonhide) || istype(covering, /obj/item/clothing/suit/roguetown/arcyne_barrier))
-		return FALSE
-
 	var/obj/item/clothing/armor = covering
 	var/break_threshold
 	if(istype(armor) && armor.armor_class != ARMOR_CLASS_NONE && !armor.obj_broken)
@@ -282,7 +282,12 @@
 		if(armor.obj_integrity - damage > break_threshold)
 			return armor.take_damage(MANEATER_ARMOR_DAMAGE, BRUTE, BCLASS_CUT) > 0
 
-	if(!victim.dropItemToGround(covering) || QDELETED(covering) || covering.loc != get_turf(victim))
+	if(!victim.dropItemToGround(covering))
+		return FALSE
+	// Conjured armor can dispel itself from its normal dropped() hook.
+	if(QDELETED(covering))
+		return TRUE
+	if(covering.loc != get_turf(victim))
 		return FALSE
 	if(break_threshold)
 		// Break the armor after dropping it to keep it repairable and avoid flinging it.
@@ -319,13 +324,6 @@
 	else
 		name = "grass"
 		icon_state = "maneater-hidden"
-
-/obj/structure/flora/roguegrass/maneater/real/attack_hand(mob/living/user)
-	. = ..()
-	if(. || !encounter_victim || !isliving(user) || user.incapacitated() || !user.Adjacent(src))
-		return
-	user_unbuckle_mob(encounter_victim, user)
-	return TRUE
 
 /obj/structure/flora/roguegrass/maneater/real/user_unbuckle_mob(mob/living/buckled_mob, mob/living/user, break_factor = 1)
 	if(!isliving(user) || QDELETED(buckled_mob) || buckled_mob.buckled != src)
@@ -464,6 +462,7 @@
 	playsound(src,'sound/misc/maneaterspit.ogg', 100)
 
 #undef MANEATER_ENCOUNTER_INTERVAL
+#undef MANEATER_IMPLANT_INTERVAL
 #undef MANEATER_ENCOUNTER_LIMIT
 #undef MANEATER_ARMOR_DAMAGE
 #undef MANEATER_EGG_LIMIT
