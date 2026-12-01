@@ -191,7 +191,7 @@
 		list("id" = "permanent_binding", "label" = "Enable Permanent Binding", "enabled" = (owner.prefs.chastity_hardmode == CHASTITY_HARDMODE_ENABLED), "desc" = "Enable irreversible key-only chastity lock behavior."),
 		list("id" = "extreme_erp", "label" = "Enable Extreme ERP Content", "enabled" = !!owner.prefs.extreme_erp, "desc" = "Allows injury-causing ERP effects, extreme tailmaw actions, spiked chastity devices, and viewing nearby related messages."),
 		list("id" = "accept_oviposition", "label" = "Accept Egg Implantation", "enabled" = !!owner.prefs.accept_oviposition, "desc" = "Allow partners with an ovipositor to implant eggs in you."),
-		list("id" = "maneater_encounters", "label" = "Enable Maneater Encounters", "enabled" = !!owner.prefs.maneater_encounters, "desc" = "Allow maneaters to break groin armor, remove blocking clothing and underwear, implant eggs, and apply intimate debuffs before releasing you. Requires ERP Panel Interactions and Egg Implantation."),
+		list("id" = "maneater_encounters", "label" = "Enable Maneater Oviposition", "enabled" = !!owner.prefs.maneater_encounters, "desc" = "Maneaters can remove groin coverings and implant eggs. Extreme ERP adds a pelvic fracture on the first egg. Requires ERP Panel Interactions and Egg Implantation."),
 		list("id" = "edging", "label" = "Enable Edging Content", "enabled" = !!owner.prefs.edging, "desc" = "Allow edging-related ERP content."),
 		list("id" = "free_use_default", "label" = "Toggle Free Use Default", "enabled" = !!owner.prefs.free_use_default, "desc" = "Start with Free Use enabled by default. You can manually disable it at any point in the ERP panel."),
 		list("id" = "facial_branding", "label" = "Enable Facial Branding", "enabled" = !!owner.prefs.facial_brands, "desc" = "Allow others to brand your face."),
@@ -930,7 +930,7 @@
 	prefs.maneater_encounters = !prefs.maneater_encounters
 	recheck_maneater_consent()
 	prefs.save_preferences()
-	to_chat(src, prefs.maneater_encounters ? "Maneater encounters enabled." : "Maneater encounters disabled.")
+	to_chat(src, prefs.maneater_encounters ? "Maneater oviposition enabled." : "Maneater oviposition disabled.")
 
 /client/proc/recheck_maneater_consent()
 	var/mob/living/carbon/human/character = mob

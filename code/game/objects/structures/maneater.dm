@@ -3,6 +3,7 @@
 #define MANEATER_ENCOUNTER_LIMIT (60 SECONDS)
 #define MANEATER_ARMOR_DAMAGE 30
 #define MANEATER_EGG_LIMIT 12
+#define MANEATER_LEAK_DURATION (9 MINUTES)
 
 /obj/structure/flora/roguegrass/maneater
 	name = "grass"
@@ -229,9 +230,16 @@
 		return
 
 	var/datum/sex_controller/controller = victim.sexcon
-	if(!istype(controller) || controller.knotted_status != KNOTTED_NULL || !victim.get_bodypart(BODY_ZONE_PRECISE_GROIN) || (controller.has_chastity_anal() && (!victim.getorganslot(ORGAN_SLOT_VAGINA) || controller.has_chastity_vagina())))
+	var/obj/item/bodypart/groin = victim.get_bodypart(BODY_ZONE_PRECISE_GROIN)
+	if(!istype(controller) || controller.knotted_status != KNOTTED_NULL || !groin)
 		end_maneater_encounter()
 		return
+	var/implant_site = SEX_PART_ANUS
+	if(controller.has_chastity_anal())
+		if(!victim.getorganslot(ORGAN_SLOT_VAGINA) || controller.has_chastity_vagina())
+			end_maneater_encounter()
+			return
+		implant_site = SEX_PART_CUNT
 
 	var/next_delay = MANEATER_ENCOUNTER_INTERVAL
 	var/obj/item/covering = find_encounter_covering(victim)
@@ -258,11 +266,18 @@
 			var/egg_count = victim.implanted_egg_count()
 			if(egg_count < MANEATER_EGG_LIMIT)
 				var/implanted = victim.receive_implanted_eggs(1, get_oviposition_egg_appearance(null, null))
-				if(implanted)
-					to_chat(victim, span_love("I feel an egg settle heavily inside me."))
+				if(!implanted)
+					end_maneater_encounter()
+					return
+				if(!encounter_effect_step)
+					announce_maneater_implant(victim)
+				to_chat(victim, span_love("I feel an egg settle heavily inside me."))
 				egg_count += implanted
+			else if(!encounter_effect_step)
+				end_maneater_encounter()
+				return
 			encounter_eggs_done = egg_count >= MANEATER_EGG_LIMIT
-		apply_maneater_encounter_effects(victim)
+		apply_maneater_encounter_effects(victim, groin, implant_site)
 		if(encounter_eggs_done && encounter_effect_step >= 2)
 			end_maneater_encounter()
 			return
@@ -285,7 +300,7 @@
 		break_threshold = armor.integrity_failure * armor.max_integrity
 		if(break_threshold <= 0 || armor.obj_integrity <= 0 || (armor.resistance_flags & INDESTRUCTIBLE))
 			return FALSE
-		to_chat(victim, span_warning("[src]'s tendrils gnaw at [armor]."))
+		visible_message(span_warning("[src]'s tendrils gnaw at [victim]'s [armor]."))
 		var/damage = armor.run_obj_armor(MANEATER_ARMOR_DAMAGE, BRUTE, BCLASS_CUT, armor_penetration = 0)
 		if(damage < DAMAGE_PRECISION)
 			return FALSE
@@ -306,7 +321,15 @@
 	to_chat(victim, span_warning("[src]'s tendrils pull off [covering]."))
 	return TRUE
 
-/obj/structure/flora/roguegrass/maneater/real/proc/apply_maneater_encounter_effects(mob/living/carbon/human/victim)
+/obj/structure/flora/roguegrass/maneater/real/proc/announce_maneater_implant(mob/living/carbon/human/victim)
+	var/list/excluded = list()
+	for(var/mob/observer in hearers(DEFAULT_MESSAGE_RANGE, victim))
+		var/datum/preferences/preferences = observer.client?.prefs
+		if(!preferences?.sexable || !preferences.accept_oviposition)
+			excluded += observer
+	victim.visible_message(span_love("[src]'s tendrils push into [victim]."), span_love("I feel [src]'s tendrils push into me."), ignored_mobs = excluded)
+
+/obj/structure/flora/roguegrass/maneater/real/proc/apply_maneater_encounter_effects(mob/living/carbon/human/victim, obj/item/bodypart/groin, implant_site)
 	switch(encounter_effect_step)
 		if(0)
 			to_chat(victim, span_love("[src]'s tendrils leave me trembling."))
@@ -314,12 +337,12 @@
 				victim.apply_status_effect(/datum/status_effect/quivering)
 				victim.confused += 25
 			victim.OffBalance(30 SECONDS)
+			if(victim.client?.prefs?.extreme_erp && !HAS_TRAIT(victim, TRAIT_RESILIENT_LOVER) && !victim.has_wound(/datum/wound/fracture/groin))
+				groin.add_wound(/datum/wound/fracture/groin)
 			encounter_effect_step = 1
 		if(1)
-			if(victim.get_bodypart(BODY_ZONE_HEAD) && !victim.mouth && !victim.is_mouth_covered() && get_location_accessible(victim, BODY_ZONE_PRECISE_MOUTH) && !victim.has_wound(/datum/wound/fracture/mouth))
-				to_chat(victim, span_love("[src]'s tendril withdraws, leaving my jaw sore and my thoughts dazed."))
-				victim.apply_status_effect(/datum/status_effect/jaw_gaped)
-				victim.apply_status_effect(/datum/status_effect/debuff/dazed)
+			victim.apply_status_effect(/datum/status_effect/knot_gaped)
+			apply_creampie_drip(victim, implant_site, use_long = TRUE, added_duration = MANEATER_LEAK_DURATION)
 			encounter_effect_step = 2
 
 /obj/structure/flora/roguegrass/maneater/real/update_icon()
@@ -476,3 +499,4 @@
 #undef MANEATER_ENCOUNTER_LIMIT
 #undef MANEATER_ARMOR_DAMAGE
 #undef MANEATER_EGG_LIMIT
+#undef MANEATER_LEAK_DURATION
