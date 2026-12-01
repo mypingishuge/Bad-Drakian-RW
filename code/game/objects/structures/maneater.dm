@@ -3,7 +3,7 @@
 #define MANEATER_ENCOUNTER_LIMIT (60 SECONDS)
 #define MANEATER_ARMOR_DAMAGE 30
 #define MANEATER_EGG_LIMIT 12
-#define MANEATER_LEAK_DURATION (9 MINUTES)
+#define MANEATER_LEAK_PER_EGG (5 MINUTES)
 
 /obj/structure/flora/roguegrass/maneater
 	name = "grass"
@@ -321,6 +321,10 @@
 	victim.visible_message(message, self_message, ignored_mobs = excluded)
 
 /obj/structure/flora/roguegrass/maneater/real/proc/apply_maneater_encounter_effects(mob/living/carbon/human/victim, obj/item/bodypart/groin, implant_site)
+	if(encounter_eggs_implanted > 3)
+		return
+	var/load_color = GLOB.testicle_load_colors["Green"]
+	apply_creampie_drip(victim, implant_site, use_long = TRUE, added_duration = MANEATER_LEAK_PER_EGG, load_color = load_color, silent = encounter_eggs_implanted < 3)
 	switch(encounter_eggs_implanted)
 		if(1)
 			if(victim.client?.prefs?.extreme_erp && !HAS_TRAIT(victim, TRAIT_RESILIENT_LOVER) && !victim.has_wound(/datum/wound/fracture/groin))
@@ -333,8 +337,12 @@
 				victim.confused += 25
 			victim.OffBalance(30 SECONDS)
 		if(3)
-			victim.apply_status_effect(/datum/status_effect/knot_gaped)
-			apply_creampie_drip(victim, implant_site, use_long = TRUE, added_duration = MANEATER_LEAK_DURATION)
+			var/datum/status_effect/knot_gaped/gaped = victim.has_status_effect(/datum/status_effect/knot_gaped)
+			if(istype(gaped))
+				gaped.load_color = load_color
+				gaped.duration = max(gaped.duration, world.time + initial(gaped.duration))
+			else
+				victim.apply_status_effect(/datum/status_effect/knot_gaped, load_color)
 			maneater_encounter_message(victim, span_love("[victim] shudders as fluid starts to leak."), span_love("I feel stretched and sore."))
 
 /obj/structure/flora/roguegrass/maneater/real/update_icon()
@@ -491,4 +499,4 @@
 #undef MANEATER_ENCOUNTER_LIMIT
 #undef MANEATER_ARMOR_DAMAGE
 #undef MANEATER_EGG_LIMIT
-#undef MANEATER_LEAK_DURATION
+#undef MANEATER_LEAK_PER_EGG
