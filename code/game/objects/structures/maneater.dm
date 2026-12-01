@@ -117,8 +117,10 @@
 	if(QDELETED(victim) || obj_broken || victim.buckled != src || victim == encounter_victim)
 		return
 	encounter_timer = null
+	if(victim.loc != loc)
+		return
 	var/mob/living/carbon/human/human = victim
-	if(victim.loc != loc || (istype(human) && human.implanted_egg_count() >= MANEATER_EGG_LIMIT))
+	if(istype(human) && human.implanted_egg_count() >= MANEATER_EGG_LIMIT)
 		maneater_spit_out(victim, force = TRUE)
 		return
 	last_eat = world.time
