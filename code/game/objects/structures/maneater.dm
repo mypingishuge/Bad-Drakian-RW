@@ -1,3 +1,7 @@
+#define MANEATER_ENCOUNTER_INTERVAL (3 SECONDS)
+#define MANEATER_ENCOUNTER_LIMIT (60 SECONDS)
+#define MANEATER_ARMOR_DAMAGE 30
+#define MANEATER_EGGS_PER_STEP 2
 
 /obj/structure/flora/roguegrass/maneater
 	name = "grass"
@@ -22,6 +26,11 @@
 	var/seednutrition = 0
 	var/max_seednutrition = 100
 	var/mob/planter = null
+	var/mob/living/carbon/human/encounter_victim
+	var/encounter_timer
+	var/encounter_deadline
+	var/encounter_effect_step
+	var/encounter_eggs_done
 
 /obj/structure/flora/roguegrass/maneater/real/process()
 	if(seednutrition >= max_seednutrition)
@@ -35,6 +44,7 @@
 
 /obj/structure/flora/roguegrass/maneater/real/obj_break(damage_flag)
 	..()
+	end_maneater_encounter()
 	unbuckle_all_mobs()
 	if(contents.len)
 		for(var/obj/item/eaten in contents)
@@ -45,6 +55,7 @@
 	STOP_PROCESSING(SSobj, src)
 
 /obj/structure/flora/roguegrass/maneater/real/Destroy()
+	end_maneater_encounter()
 	unbuckle_all_mobs()
 	if(contents.len)
 		for(var/obj/item/eaten in contents)
@@ -92,15 +103,20 @@
 		return
 	if(victim.m_intent == MOVE_INTENT_SNEAK)
 		return
+	var/mob/living/carbon/human/human = victim
+	if(istype(human) && human.implanted_egg_count() >= OVI_HOST_MAX_EGGS)
+		return
 
-	buckle_mob(victim, TRUE, check_loc = FALSE)
+	if(!buckle_mob(victim, TRUE, check_loc = FALSE))
+		return
+	if(istype(human) && human.maneater_encounter_allowed())
+		start_maneater_encounter(human)
+		return
 	visible_message(span_warningbig("[src] begins to gnaw on [victim]!"))
 	addtimer(CALLBACK(src, PROC_REF(begin_eat), victim), 3 SECONDS, TIMER_OVERRIDE|TIMER_UNIQUE|TIMER_STOPPABLE)
 
 /obj/structure/flora/roguegrass/maneater/real/proc/begin_eat(mob/living/victim, chew_factor = 1)
-	if(victim.loc != loc)
-		return
-	if(!(has_buckled_mobs() && victim.buckled))
+	if(QDELETED(victim) || obj_broken || victim.loc != loc || victim.buckled != src || victim == encounter_victim)
 		return
 
 	visible_message(span_warning("[src] chews on [victim]!"))
@@ -137,15 +153,117 @@
 	last_eat = world.time
 	addtimer(CALLBACK(src, PROC_REF(begin_eat), victim, chew_factor * 2), 3 SECONDS, TIMER_OVERRIDE|TIMER_UNIQUE|TIMER_STOPPABLE)
 
-/obj/structure/flora/roguegrass/maneater/real/proc/maneater_spit_out(mob/living/C)
+/obj/structure/flora/roguegrass/maneater/real/proc/maneater_spit_out(mob/living/C, force = FALSE)
 	if(!C)
 		return
 	if(!isliving(C))
 		return
 	visible_message(span_danger("[src] spits out [C]!"))
-	unbuckle_mob(C)
+	unbuckle_mob(C, force)
 	playsound(src,'sound/misc/maneaterspit.ogg', 100)
 	return TRUE
+
+/mob/living/carbon/human/proc/maneater_encounter_allowed()
+	return !QDELETED(src) && stat == CONSCIOUS && client?.prefs?.maneater_encounters && erp_panel_enabled() && accepts_oviposition() && can_do_sex()
+
+/// Called by each of the three preferences that permit the alternate encounter.
+/mob/living/carbon/human/proc/recheck_maneater_consent()
+	var/obj/structure/flora/roguegrass/maneater/real/plant = buckled
+	if(istype(plant) && plant.encounter_victim == src && !maneater_encounter_allowed())
+		plant.end_maneater_encounter()
+
+/obj/structure/flora/roguegrass/maneater/real/proc/start_maneater_encounter(mob/living/carbon/human/victim)
+	encounter_victim = victim
+	encounter_deadline = world.time + MANEATER_ENCOUNTER_LIMIT
+	encounter_effect_step = 0
+	encounter_eggs_done = FALSE
+	RegisterSignal(victim, list(COMSIG_MOB_LOGOUT, COMSIG_LIVING_DEATH), PROC_REF(on_encounter_victim_lost))
+	visible_message(span_warningbig("[src] holds [victim] tightly in its tendrils!"))
+	encounter_timer = addtimer(CALLBACK(src, PROC_REF(advance_maneater_encounter), victim), MANEATER_ENCOUNTER_INTERVAL, TIMER_STOPPABLE)
+
+/obj/structure/flora/roguegrass/maneater/real/proc/on_encounter_victim_lost(datum/source)
+	SIGNAL_HANDLER
+	if(source == encounter_victim)
+		end_maneater_encounter()
+
+/obj/structure/flora/roguegrass/maneater/real/post_unbuckle_mob(mob/living/victim)
+	. = ..()
+	if(victim == encounter_victim)
+		clear_maneater_encounter()
+
+/obj/structure/flora/roguegrass/maneater/real/proc/clear_maneater_encounter()
+	if(encounter_victim)
+		UnregisterSignal(encounter_victim, list(COMSIG_MOB_LOGOUT, COMSIG_LIVING_DEATH))
+	encounter_victim = null
+	if(encounter_timer)
+		deltimer(encounter_timer)
+		encounter_timer = null
+	last_eat = world.time
+
+/obj/structure/flora/roguegrass/maneater/real/proc/end_maneater_encounter()
+	var/mob/living/carbon/human/victim = encounter_victim
+	if(!victim)
+		return
+	if(victim.buckled == src)
+		maneater_spit_out(victim, force = TRUE)
+	else
+		clear_maneater_encounter()
+
+/obj/structure/flora/roguegrass/maneater/real/proc/advance_maneater_encounter(mob/living/carbon/human/victim)
+	if(victim != encounter_victim || !victim)
+		return
+	encounter_timer = null
+	if(QDELETED(victim) || victim.buckled != src || victim.loc != loc || obj_broken || world.time >= encounter_deadline || !victim.maneater_encounter_allowed())
+		end_maneater_encounter()
+		return
+
+	var/obj/item/clothing/covering = find_encounter_armor(victim)
+	if(covering)
+		to_chat(victim, span_warning("[src]'s tendrils gnaw at [covering]."))
+		if(!covering.take_damage(MANEATER_ARMOR_DAMAGE, BRUTE, BCLASS_CUT))
+			end_maneater_encounter()
+			return
+	else
+		var/datum/sex_controller/controller = victim.sexcon
+		if(!istype(controller) || controller.knotted_status != KNOTTED_NULL || !victim.get_bodypart(BODY_ZONE_PRECISE_GROIN) || (controller.has_chastity_anal() && (!victim.getorganslot(ORGAN_SLOT_VAGINA) || controller.has_chastity_vagina())))
+			end_maneater_encounter()
+			return
+		if(!encounter_eggs_done)
+			var/egg_count = victim.implanted_egg_count()
+			if(egg_count < OVI_HOST_MAX_EGGS)
+				var/implanted = victim.receive_implanted_eggs(MANEATER_EGGS_PER_STEP, get_oviposition_egg_appearance(null, null))
+				if(implanted)
+					to_chat(victim, span_love("I feel [implanted == 1 ? "an egg" : "[implanted] eggs"] settle heavily inside me."))
+				egg_count += implanted
+			encounter_eggs_done = egg_count >= OVI_HOST_MAX_EGGS
+		apply_maneater_encounter_effects(victim)
+		if(encounter_eggs_done && encounter_effect_step >= 2)
+			end_maneater_encounter()
+			return
+	if(encounter_victim == victim)
+		encounter_timer = addtimer(CALLBACK(src, PROC_REF(advance_maneater_encounter), victim), MANEATER_ENCOUNTER_INTERVAL, TIMER_STOPPABLE)
+
+/obj/structure/flora/roguegrass/maneater/real/proc/find_encounter_armor(mob/living/carbon/human/victim)
+	for(var/obj/item/clothing/covering in victim.get_equipped_items(include_pockets = FALSE, include_beltslots = FALSE))
+		if(!QDELETED(covering) && !covering.obj_broken && covering.obj_integrity > 0 && covering.surgery_cover && (covering.body_parts_covered_dynamic & GROIN))
+			return covering
+	return null
+
+/obj/structure/flora/roguegrass/maneater/real/proc/apply_maneater_encounter_effects(mob/living/carbon/human/victim)
+	switch(encounter_effect_step)
+		if(0)
+			to_chat(victim, span_love("[src]'s tendrils leave me trembling."))
+			if(!victim.has_status_effect(/datum/status_effect/quivering))
+				victim.apply_status_effect(/datum/status_effect/quivering)
+				victim.confused += 25
+			victim.OffBalance(30 SECONDS)
+			encounter_effect_step = 1
+		if(1)
+			if(victim.get_bodypart(BODY_ZONE_HEAD) && !victim.mouth && !victim.is_mouth_covered() && get_location_accessible(victim, BODY_ZONE_PRECISE_MOUTH) && !victim.has_wound(/datum/wound/fracture/mouth))
+				to_chat(victim, span_love("[src]'s tendril withdraws, leaving my jaw sore and my thoughts dazed."))
+				victim.apply_status_effect(/datum/status_effect/jaw_gaped)
+				victim.apply_status_effect(/datum/status_effect/debuff/dazed)
+			encounter_effect_step = 2
 
 /obj/structure/flora/roguegrass/maneater/real/update_icon()
 	if(obj_broken)
@@ -161,7 +279,7 @@
 		icon_state = "maneater-hidden"
 
 /obj/structure/flora/roguegrass/maneater/real/user_unbuckle_mob(mob/living/buckled_mob, mob/living/user, break_factor = 1)
-	if(!isliving(user))
+	if(!isliving(user) || QDELETED(buckled_mob) || buckled_mob.buckled != src)
 		return
 	if(obj_broken)
 		return ..()
@@ -176,6 +294,8 @@
 		time2mount *= 2
 	if(!do_after(user, 1.5 SECONDS, FALSE, src, TRUE, null, FALSE, TRUE))
 		user.visible_message(span_warning("[buckled_mob] stops struggling!"))
+		return
+	if(QDELETED(buckled_mob) || buckled_mob.buckled != src)
 		return
 	if(prob(time2mount))
 		return ..()
@@ -293,3 +413,8 @@
 	var/obj/item/maneaterseed/S = new(get_turf(src))
 	S.throw_at(target,3,2)
 	playsound(src,'sound/misc/maneaterspit.ogg', 100)
+
+#undef MANEATER_ENCOUNTER_INTERVAL
+#undef MANEATER_ENCOUNTER_LIMIT
+#undef MANEATER_ARMOR_DAMAGE
+#undef MANEATER_EGGS_PER_STEP

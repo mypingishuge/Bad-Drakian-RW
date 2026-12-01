@@ -142,6 +142,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/quiet_chastity = FALSE
 	var/extreme_erp = FALSE
 	var/accept_oviposition = FALSE
+	var/maneater_encounters = FALSE
 	var/edging = FALSE
 	var/free_use_default = FALSE
 	var/sensitive_brands = FALSE
@@ -657,6 +658,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	// Match the account preferences exposed by the toggles menu, ignoring unrelated character choices.
 	var/static/list/boolean_settings = list(
 		"accept_oviposition",
+		"maneater_encounters",
 		"autoconsume",
 		"autopicking",
 		"autowoodcut",
