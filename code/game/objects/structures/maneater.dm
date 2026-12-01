@@ -1,7 +1,7 @@
 #define MANEATER_ENCOUNTER_INTERVAL (3 SECONDS)
 #define MANEATER_IMPLANT_INTERVAL (1 SECONDS)
 #define MANEATER_ENCOUNTER_LIMIT (60 SECONDS)
-#define MANEATER_ARMOR_DAMAGE 30
+#define MANEATER_CHEW_DAMAGE 20
 #define MANEATER_EGG_LIMIT 12
 #define MANEATER_LEAK_PER_EGG (5 MINUTES)
 
@@ -129,7 +129,7 @@
 
 	playsound(src,'sound/misc/eat.ogg', rand(30,60), TRUE)
 	if(!iscarbon(victim))
-		victim.adjustBruteLoss(20)
+		victim.adjustBruteLoss(MANEATER_CHEW_DAMAGE)
 	else
 		var/list/available_zones = list(BODY_ZONE_L_ARM, BODY_ZONE_R_ARM, BODY_ZONE_L_LEG, BODY_ZONE_R_LEG)
 		var/zone
@@ -145,7 +145,7 @@
 		victim.fullscreen_redflash("redflash3")
 		playsound(loc, list('sound/vo/mobs/plant/attack (1).ogg','sound/vo/mobs/plant/attack (2).ogg','sound/vo/mobs/plant/attack (3).ogg','sound/vo/mobs/plant/attack (4).ogg'), 100, FALSE, -1)
 		if(prob(chew_factor * 15))
-			if(limb.dismember(damage = 20))
+			if(limb.dismember(damage = MANEATER_CHEW_DAMAGE))
 				limb.forceMove(src)
 				seednutrition += 25
 				if(!victim.mind)
@@ -155,7 +155,7 @@
 				maneater_spit_out(victim)
 				return
 		else
-			victim.run_armor_check(zone, BCLASS_CUT, damage = 20)
+			victim.run_armor_check(zone, BCLASS_CUT, damage = MANEATER_CHEW_DAMAGE)
 
 	if(victim.stat == DEAD || victim.stat == UNCONSCIOUS)
 		if(!victim.mind)
@@ -295,30 +295,21 @@
 	if(HAS_TRAIT(covering, TRAIT_NODROP) || (covering.item_flags & DROPDEL))
 		return FALSE
 	var/obj/item/clothing/armor = covering
-	var/break_threshold
 	if(istype(armor) && armor.armor_class != ARMOR_CLASS_NONE && !armor.obj_broken)
-		break_threshold = armor.integrity_failure * armor.max_integrity
-		if(break_threshold <= 0 || armor.obj_integrity <= 0 || (armor.resistance_flags & INDESTRUCTIBLE))
+		if(!armor.integrity_failure || !armor.max_integrity || armor.obj_integrity <= 0 || (armor.resistance_flags & INDESTRUCTIBLE))
 			return FALSE
 		visible_message(span_warning("[src]'s tendrils gnaw at [victim]'s [armor]."))
-		// This hit targets the armor's durability, like the normal worn-armor damage path.
-		var/damage = armor.run_obj_armor(MANEATER_ARMOR_DAMAGE, BRUTE, BCLASS_CUT, armor_penetration = 100)
-		if(damage < DAMAGE_PRECISION)
-			return FALSE
-		if(armor.obj_integrity - damage > break_threshold)
-			return armor.take_damage(MANEATER_ARMOR_DAMAGE, BRUTE, BCLASS_CUT, armor_penetration = 100) > 0
-
-	if(!victim.dropItemToGround(covering))
+		var/previous_integrity = armor.obj_integrity
+		victim.checkarmor(BODY_ZONE_PRECISE_GROIN, BCLASS_CUT, MANEATER_CHEW_DAMAGE, armor_to_break_and_drop = armor)
+		if(!QDELETED(armor) && armor.loc == victim)
+			return armor.obj_integrity < previous_integrity
+	else if(!victim.dropItemToGround(covering))
 		return FALSE
 	// Conjured armor can dispel itself from its normal dropped() hook.
 	if(QDELETED(covering))
 		return TRUE
 	if(covering.loc != get_turf(victim))
 		return FALSE
-	if(break_threshold)
-		// Break the armor after dropping it to keep it repairable and avoid flinging it.
-		armor.obj_integrity = min(armor.obj_integrity, break_threshold)
-		armor.obj_break(BCLASS_CUT)
 	maneater_encounter_message(victim, span_warning("[src]'s tendrils pull off [victim]'s [covering]."), span_warning("[src]'s tendrils pull off my [covering]."))
 	return TRUE
 
@@ -507,6 +498,6 @@
 #undef MANEATER_ENCOUNTER_INTERVAL
 #undef MANEATER_IMPLANT_INTERVAL
 #undef MANEATER_ENCOUNTER_LIMIT
-#undef MANEATER_ARMOR_DAMAGE
+#undef MANEATER_CHEW_DAMAGE
 #undef MANEATER_EGG_LIMIT
 #undef MANEATER_LEAK_PER_EGG
