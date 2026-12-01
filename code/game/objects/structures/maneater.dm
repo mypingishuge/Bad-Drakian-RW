@@ -31,8 +31,7 @@
 	var/mob/living/carbon/human/encounter_victim
 	var/encounter_timer
 	var/encounter_deadline
-	var/encounter_effect_step
-	var/encounter_eggs_done
+	var/encounter_eggs_implanted
 
 /obj/structure/flora/roguegrass/maneater/real/process()
 	if(seednutrition >= max_seednutrition)
@@ -182,8 +181,7 @@
 /obj/structure/flora/roguegrass/maneater/real/proc/start_maneater_encounter(mob/living/carbon/human/victim)
 	encounter_victim = victim
 	encounter_deadline = world.time + MANEATER_ENCOUNTER_LIMIT
-	encounter_effect_step = 0
-	encounter_eggs_done = FALSE
+	encounter_eggs_implanted = 0
 	RegisterSignal(victim, list(COMSIG_MOB_LOGOUT, COMSIG_LIVING_DEATH), PROC_REF(on_encounter_victim_lost))
 	visible_message(span_warningbig("[src] holds [victim] tightly in its tendrils!"))
 	encounter_timer = addtimer(CALLBACK(src, PROC_REF(advance_maneater_encounter), victim), MANEATER_ENCOUNTER_INTERVAL, TIMER_STOPPABLE)
@@ -259,26 +257,19 @@
 		var/obj/item/bodypart/chest = victim.get_bodypart(BODY_ZONE_CHEST)
 		chest?.remove_bodypart_feature(underwear.undies_feature)
 		victim.underwear = null
-		to_chat(victim, span_warning("[src]'s tendrils pull off [underwear]."))
+		maneater_encounter_message(victim, span_warning("[src]'s tendrils pull off [victim]'s [underwear]."), span_warning("[src]'s tendrils pull off my [underwear]."))
 		next_delay = MANEATER_IMPLANT_INTERVAL
 	else
-		if(!encounter_eggs_done)
-			var/egg_count = victim.implanted_egg_count()
-			if(egg_count < MANEATER_EGG_LIMIT)
-				var/implanted = victim.receive_implanted_eggs(1, get_oviposition_egg_appearance(null, null))
-				if(!implanted)
-					end_maneater_encounter()
-					return
-				if(!encounter_effect_step)
-					announce_maneater_implant(victim)
-				to_chat(victim, span_love("I feel an egg settle heavily inside me."))
-				egg_count += implanted
-			else if(!encounter_effect_step)
-				end_maneater_encounter()
-				return
-			encounter_eggs_done = egg_count >= MANEATER_EGG_LIMIT
+		var/egg_count = victim.implanted_egg_count()
+		if(egg_count >= MANEATER_EGG_LIMIT || !victim.receive_implanted_eggs(1, get_oviposition_egg_appearance(null, null)))
+			end_maneater_encounter()
+			return
+		encounter_eggs_implanted++
+		if(encounter_eggs_implanted == 1)
+			maneater_encounter_message(victim, span_love("[src]'s tendrils push into [victim]."), span_love("I feel [src]'s tendrils push into me."))
+		maneater_encounter_message(victim, span_love("[victim] flinches as an egg settles inside them."), span_love("I feel an egg settle heavily inside me."))
 		apply_maneater_encounter_effects(victim, groin, implant_site)
-		if(encounter_eggs_done && encounter_effect_step >= 2)
+		if(egg_count + 1 >= MANEATER_EGG_LIMIT)
 			end_maneater_encounter()
 			return
 		next_delay = MANEATER_IMPLANT_INTERVAL
@@ -318,32 +309,33 @@
 		// Break the armor after dropping it to keep it repairable and avoid flinging it.
 		armor.obj_integrity = min(armor.obj_integrity, break_threshold)
 		armor.obj_break(BCLASS_CUT)
-	to_chat(victim, span_warning("[src]'s tendrils pull off [covering]."))
+	maneater_encounter_message(victim, span_warning("[src]'s tendrils pull off [victim]'s [covering]."), span_warning("[src]'s tendrils pull off my [covering]."))
 	return TRUE
 
-/obj/structure/flora/roguegrass/maneater/real/proc/announce_maneater_implant(mob/living/carbon/human/victim)
+/obj/structure/flora/roguegrass/maneater/real/proc/maneater_encounter_message(mob/living/carbon/human/victim, message, self_message, extreme_only = FALSE)
 	var/list/excluded = list()
 	for(var/mob/observer in hearers(DEFAULT_MESSAGE_RANGE, victim))
 		var/datum/preferences/preferences = observer.client?.prefs
-		if(!preferences?.sexable || !preferences.accept_oviposition)
+		if(!preferences?.sexable || !preferences.accept_oviposition || (extreme_only && !preferences.extreme_erp))
 			excluded += observer
-	victim.visible_message(span_love("[src]'s tendrils push into [victim]."), span_love("I feel [src]'s tendrils push into me."), ignored_mobs = excluded)
+	victim.visible_message(message, self_message, ignored_mobs = excluded)
 
 /obj/structure/flora/roguegrass/maneater/real/proc/apply_maneater_encounter_effects(mob/living/carbon/human/victim, obj/item/bodypart/groin, implant_site)
-	switch(encounter_effect_step)
-		if(0)
-			to_chat(victim, span_love("[src]'s tendrils leave me trembling."))
+	switch(encounter_eggs_implanted)
+		if(1)
+			if(victim.client?.prefs?.extreme_erp && !HAS_TRAIT(victim, TRAIT_RESILIENT_LOVER) && !victim.has_wound(/datum/wound/fracture/groin))
+				if(groin.add_wound(/datum/wound/fracture/groin))
+					maneater_encounter_message(victim, span_danger("[victim] jerks as their pelvis cracks."), span_danger("I feel a sharp crack in my pelvis."), extreme_only = TRUE)
+		if(2)
+			maneater_encounter_message(victim, span_love("[victim] trembles in [src]'s grip."), span_love("[src]'s tendrils leave me trembling."))
 			if(!victim.has_status_effect(/datum/status_effect/quivering))
 				victim.apply_status_effect(/datum/status_effect/quivering)
 				victim.confused += 25
 			victim.OffBalance(30 SECONDS)
-			if(victim.client?.prefs?.extreme_erp && !HAS_TRAIT(victim, TRAIT_RESILIENT_LOVER) && !victim.has_wound(/datum/wound/fracture/groin))
-				groin.add_wound(/datum/wound/fracture/groin)
-			encounter_effect_step = 1
-		if(1)
+		if(3)
 			victim.apply_status_effect(/datum/status_effect/knot_gaped)
 			apply_creampie_drip(victim, implant_site, use_long = TRUE, added_duration = MANEATER_LEAK_DURATION)
-			encounter_effect_step = 2
+			maneater_encounter_message(victim, span_love("[victim] shudders as fluid starts to leak."), span_love("I feel stretched and sore."))
 
 /obj/structure/flora/roguegrass/maneater/real/update_icon()
 	if(obj_broken)
