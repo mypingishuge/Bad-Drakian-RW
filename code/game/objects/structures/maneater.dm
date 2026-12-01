@@ -114,9 +114,13 @@
 	encounter_timer = addtimer(CALLBACK(src, PROC_REF(begin_eat), victim), MANEATER_ENCOUNTER_INTERVAL, TIMER_STOPPABLE)
 
 /obj/structure/flora/roguegrass/maneater/real/proc/begin_eat(mob/living/victim, chew_factor = 1)
-	if(QDELETED(victim) || obj_broken || victim.loc != loc || victim.buckled != src || victim == encounter_victim)
+	if(QDELETED(victim) || obj_broken || victim.buckled != src || victim == encounter_victim)
 		return
 	encounter_timer = null
+	var/mob/living/carbon/human/human = victim
+	if(victim.loc != loc || (istype(human) && human.implanted_egg_count() >= MANEATER_EGG_LIMIT))
+		maneater_spit_out(victim, force = TRUE)
+		return
 	last_eat = world.time
 
 	visible_message(span_warning("[src] chews on [victim]!"))
@@ -226,6 +230,10 @@
 	if(QDELETED(victim) || victim.buckled != src || victim.loc != loc || obj_broken || world.time >= encounter_deadline || !victim.maneater_encounter_allowed())
 		end_maneater_encounter()
 		return
+	var/egg_count = victim.implanted_egg_count()
+	if(egg_count >= MANEATER_EGG_LIMIT)
+		end_maneater_encounter()
+		return
 
 	var/datum/sex_controller/controller = victim.sexcon
 	var/obj/item/bodypart/groin = victim.get_bodypart(BODY_ZONE_PRECISE_GROIN)
@@ -260,8 +268,7 @@
 		maneater_encounter_message(victim, span_warning("[src]'s tendrils pull off [victim]'s [underwear]."), span_warning("[src]'s tendrils pull off my [underwear]."))
 		next_delay = MANEATER_IMPLANT_INTERVAL
 	else
-		var/egg_count = victim.implanted_egg_count()
-		if(egg_count >= MANEATER_EGG_LIMIT || !victim.receive_implanted_eggs(1, get_oviposition_egg_appearance(list("appearance" = "Small", "color" = COLOR_GREEN), null)))
+		if(!victim.receive_implanted_eggs(1, get_oviposition_egg_appearance(list("appearance" = "Small", "color" = COLOR_GREEN), null)))
 			end_maneater_encounter()
 			return
 		encounter_eggs_implanted++
@@ -292,11 +299,12 @@
 		if(break_threshold <= 0 || armor.obj_integrity <= 0 || (armor.resistance_flags & INDESTRUCTIBLE))
 			return FALSE
 		visible_message(span_warning("[src]'s tendrils gnaw at [victim]'s [armor]."))
-		var/damage = armor.run_obj_armor(MANEATER_ARMOR_DAMAGE, BRUTE, BCLASS_CUT, armor_penetration = 0)
+		// This hit targets the armor's durability, like the normal worn-armor damage path.
+		var/damage = armor.run_obj_armor(MANEATER_ARMOR_DAMAGE, BRUTE, BCLASS_CUT, armor_penetration = 100)
 		if(damage < DAMAGE_PRECISION)
 			return FALSE
 		if(armor.obj_integrity - damage > break_threshold)
-			return armor.take_damage(MANEATER_ARMOR_DAMAGE, BRUTE, BCLASS_CUT) > 0
+			return armor.take_damage(MANEATER_ARMOR_DAMAGE, BRUTE, BCLASS_CUT, armor_penetration = 100) > 0
 
 	if(!victim.dropItemToGround(covering))
 		return FALSE
