@@ -68,15 +68,13 @@
 	return ..()
 
 /obj/structure/flora/roguegrass/maneater/real/Crossed(atom/movable/AM)
-	if(isliving(AM))
-		var/mob/living/L = AM
-		if(L.is_airborne_over_vegetation())
-			return
+	var/mob/living/victim = AM
+	var/is_living = isliving(victim)
+	if(is_living && victim.is_airborne_over_vegetation())
+		return
 	..()
-	if(HAS_TRAIT(AM, TRAIT_LOCAL_KNOWLEDGE) && isliving(AM))
-		var/mob/living/native = AM
-		if(native.m_intent != MOVE_INTENT_RUN)
-			return
+	if(is_living && victim.m_intent != MOVE_INTENT_RUN && HAS_TRAIT(victim, TRAIT_LOCAL_KNOWLEDGE))
+		return
 	if(obj_broken)
 		return
 	if(world.time <= last_eat + 8 SECONDS)
@@ -89,7 +87,7 @@
 	aggroed = world.time
 	update_icon()
 
-	if(!isliving(AM))
+	if(!is_living)
 		if(is_type_in_list(AM, eatablez))
 			last_eat = world.time
 			playsound(src,'sound/misc/eat.ogg', rand(30,60), TRUE)
@@ -97,7 +95,6 @@
 			seednutrition += 10
 		return
 
-	var/mob/living/victim = AM
 	if(victim == planter)
 		return
 	if(!victim.ambushable())
@@ -114,11 +111,13 @@
 		start_maneater_encounter(human)
 		return
 	visible_message(span_warningbig("[src] begins to gnaw on [victim]!"))
-	addtimer(CALLBACK(src, PROC_REF(begin_eat), victim), 3 SECONDS, TIMER_OVERRIDE|TIMER_UNIQUE|TIMER_STOPPABLE)
+	encounter_timer = addtimer(CALLBACK(src, PROC_REF(begin_eat), victim), MANEATER_ENCOUNTER_INTERVAL, TIMER_STOPPABLE)
 
 /obj/structure/flora/roguegrass/maneater/real/proc/begin_eat(mob/living/victim, chew_factor = 1)
 	if(QDELETED(victim) || obj_broken || victim.loc != loc || victim.buckled != src || victim == encounter_victim)
 		return
+	encounter_timer = null
+	last_eat = world.time
 
 	visible_message(span_warning("[src] chews on [victim]!"))
 
@@ -126,10 +125,17 @@
 	if(!iscarbon(victim))
 		victim.adjustBruteLoss(20)
 	else
-		var/zone = pick(BODY_ZONE_L_ARM, BODY_ZONE_R_ARM, BODY_ZONE_L_LEG, BODY_ZONE_R_LEG)
-		var/obj/item/bodypart/limb = victim.get_bodypart(zone)
+		var/list/available_zones = list(BODY_ZONE_L_ARM, BODY_ZONE_R_ARM, BODY_ZONE_L_LEG, BODY_ZONE_R_LEG)
+		var/zone
+		var/obj/item/bodypart/limb
+		while(length(available_zones))
+			zone = pick_n_take(available_zones)
+			limb = victim.get_bodypart(zone)
+			if(limb)
+				break
 		if(!limb)
-			begin_eat(victim)
+			maneater_spit_out(victim)
+			return
 		victim.fullscreen_redflash("redflash3")
 		playsound(loc, list('sound/vo/mobs/plant/attack (1).ogg','sound/vo/mobs/plant/attack (2).ogg','sound/vo/mobs/plant/attack (3).ogg','sound/vo/mobs/plant/attack (4).ogg'), 100, FALSE, -1)
 		if(prob(chew_factor * 15))
@@ -141,6 +147,7 @@
 					seednutrition += 25
 					return
 				maneater_spit_out(victim)
+				return
 		else
 			victim.run_armor_check(zone, BCLASS_CUT, damage = 20)
 
@@ -150,17 +157,15 @@
 			seednutrition += 50
 			return
 		maneater_spit_out(victim)
+		return
 
-	last_eat = world.time
-	addtimer(CALLBACK(src, PROC_REF(begin_eat), victim, chew_factor * 2), 3 SECONDS, TIMER_OVERRIDE|TIMER_UNIQUE|TIMER_STOPPABLE)
+	if(victim.buckled == src)
+		encounter_timer = addtimer(CALLBACK(src, PROC_REF(begin_eat), victim, min(chew_factor * 2, 8)), MANEATER_ENCOUNTER_INTERVAL, TIMER_STOPPABLE)
 
 /obj/structure/flora/roguegrass/maneater/real/proc/maneater_spit_out(mob/living/C, force = FALSE)
-	if(!C)
-		return
-	if(!isliving(C))
+	if(!istype(C) || !unbuckle_mob(C, force))
 		return
 	visible_message(span_danger("[src] spits out [C]!"))
-	unbuckle_mob(C, force)
 	playsound(src,'sound/misc/maneaterspit.ogg', 100)
 	return TRUE
 
@@ -191,15 +196,20 @@
 	. = ..()
 	if(victim == encounter_victim)
 		clear_maneater_encounter()
+	else
+		cancel_maneater_timer()
 
 /obj/structure/flora/roguegrass/maneater/real/proc/clear_maneater_encounter()
 	if(encounter_victim)
 		UnregisterSignal(encounter_victim, list(COMSIG_MOB_LOGOUT, COMSIG_LIVING_DEATH))
 	encounter_victim = null
+	cancel_maneater_timer()
+	last_eat = world.time
+
+/obj/structure/flora/roguegrass/maneater/real/proc/cancel_maneater_timer()
 	if(encounter_timer)
 		deltimer(encounter_timer)
 		encounter_timer = null
-	last_eat = world.time
 
 /obj/structure/flora/roguegrass/maneater/real/proc/end_maneater_encounter()
 	var/mob/living/carbon/human/victim = encounter_victim
