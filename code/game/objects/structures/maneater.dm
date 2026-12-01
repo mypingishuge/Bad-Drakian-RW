@@ -2,6 +2,7 @@
 #define MANEATER_ENCOUNTER_LIMIT (60 SECONDS)
 #define MANEATER_ARMOR_DAMAGE 30
 #define MANEATER_EGGS_PER_STEP 2
+#define MANEATER_EGG_LIMIT 6
 
 /obj/structure/flora/roguegrass/maneater
 	name = "grass"
@@ -104,7 +105,7 @@
 	if(victim.m_intent == MOVE_INTENT_SNEAK)
 		return
 	var/mob/living/carbon/human/human = victim
-	if(istype(human) && human.implanted_egg_count() >= OVI_HOST_MAX_EGGS)
+	if(istype(human) && human.implanted_egg_count() >= MANEATER_EGG_LIMIT)
 		return
 
 	if(!buckle_mob(victim, TRUE, check_loc = FALSE))
@@ -243,12 +244,12 @@
 	else
 		if(!encounter_eggs_done)
 			var/egg_count = victim.implanted_egg_count()
-			if(egg_count < OVI_HOST_MAX_EGGS)
-				var/implanted = victim.receive_implanted_eggs(MANEATER_EGGS_PER_STEP, get_oviposition_egg_appearance(null, null))
+			if(egg_count < MANEATER_EGG_LIMIT)
+				var/implanted = victim.receive_implanted_eggs(min(MANEATER_EGGS_PER_STEP, MANEATER_EGG_LIMIT - egg_count), get_oviposition_egg_appearance(null, null))
 				if(implanted)
 					to_chat(victim, span_love("I feel [implanted == 1 ? "an egg" : "[implanted] eggs"] settle heavily inside me."))
 				egg_count += implanted
-			encounter_eggs_done = egg_count >= OVI_HOST_MAX_EGGS
+			encounter_eggs_done = egg_count >= MANEATER_EGG_LIMIT
 		apply_maneater_encounter_effects(victim)
 		if(encounter_eggs_done && encounter_effect_step >= 2)
 			end_maneater_encounter()
@@ -264,6 +265,9 @@
 
 /obj/structure/flora/roguegrass/maneater/real/proc/clear_encounter_covering(mob/living/carbon/human/victim, obj/item/covering)
 	if(HAS_TRAIT(covering, TRAIT_NODROP) || (covering.item_flags & DROPDEL))
+		return FALSE
+	// These spell effects vanish when unequipped.
+	if(istype(covering, /obj/item/clothing/suit/roguetown/dragonhide) || istype(covering, /obj/item/clothing/suit/roguetown/arcyne_barrier))
 		return FALSE
 
 	var/obj/item/clothing/armor = covering
@@ -316,6 +320,13 @@
 	else
 		name = "grass"
 		icon_state = "maneater-hidden"
+
+/obj/structure/flora/roguegrass/maneater/real/attack_hand(mob/living/user)
+	. = ..()
+	if(. || !encounter_victim || !isliving(user) || user.incapacitated() || !user.Adjacent(src))
+		return
+	user_unbuckle_mob(encounter_victim, user)
+	return TRUE
 
 /obj/structure/flora/roguegrass/maneater/real/user_unbuckle_mob(mob/living/buckled_mob, mob/living/user, break_factor = 1)
 	if(!isliving(user) || QDELETED(buckled_mob) || buckled_mob.buckled != src)

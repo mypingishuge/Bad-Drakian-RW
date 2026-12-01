@@ -192,15 +192,16 @@ GLOBAL_VAR_INIT(year_integer, text2num(year)) // = 2013???
 			return
 		if(!underwear)
 			return
-		usr.visible_message(span_warning("[usr] starts taking off [src]'s [underwear.name]."),span_warning("I start taking off [src]'s [underwear.name]..."))
-		if(do_after(usr, 50, needhand = 1, target = src))
+		var/obj/item/undies/undies = underwear
+		usr.visible_message(span_warning("[usr] starts taking off [src]'s [undies.name]."),span_warning("I start taking off [src]'s [undies.name]..."))
+		if(do_after(usr, 50, needhand = 1, target = src) && underwear == undies && !QDELETED(undies) && undies.loc == src)
 			var/obj/item/bodypart/chest = get_bodypart(BODY_ZONE_CHEST)
-			chest.remove_bodypart_feature(underwear.undies_feature)
-			underwear.forceMove(get_turf(src))
+			underwear = null
+			chest?.remove_bodypart_feature(undies.undies_feature)
+			undies.forceMove(get_turf(src))
 			if(iscarbon(usr))
 				var/mob/living/carbon/C = usr
-				C.put_in_hands(underwear)
-			underwear = null
+				C.put_in_hands(undies)
 
 	if(href_list["legwearsthing"]) //canUseTopic check for this is handled by mob/Topic()
 		if(!get_location_accessible(src, BODY_ZONE_PRECISE_GROIN, grabs = FALSE, skipundies = TRUE))
