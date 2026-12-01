@@ -217,17 +217,30 @@
 		end_maneater_encounter()
 		return
 
-	var/obj/item/clothing/covering = find_encounter_armor(victim)
+	var/datum/sex_controller/controller = victim.sexcon
+	if(!istype(controller) || controller.knotted_status != KNOTTED_NULL || !victim.get_bodypart(BODY_ZONE_PRECISE_GROIN) || (controller.has_chastity_anal() && (!victim.getorganslot(ORGAN_SLOT_VAGINA) || controller.has_chastity_vagina())))
+		end_maneater_encounter()
+		return
+
+	var/obj/item/covering = find_encounter_covering(victim)
 	if(covering)
-		to_chat(victim, span_warning("[src]'s tendrils gnaw at [covering]."))
-		if(!covering.take_damage(MANEATER_ARMOR_DAMAGE, BRUTE, BCLASS_CUT))
+		if(!clear_encounter_covering(victim, covering))
 			end_maneater_encounter()
 			return
+	else if(victim.underwear)
+		var/obj/item/undies/underwear = victim.underwear
+		var/turf/ground = get_turf(victim)
+		if(!ground || QDELETED(underwear) || underwear.loc != victim || HAS_TRAIT(underwear, TRAIT_NODROP) || (underwear.item_flags & DROPDEL))
+			end_maneater_encounter()
+			return
+		if(!underwear.forceMove(ground) || underwear.loc != ground)
+			end_maneater_encounter()
+			return
+		var/obj/item/bodypart/chest = victim.get_bodypart(BODY_ZONE_CHEST)
+		chest?.remove_bodypart_feature(underwear.undies_feature)
+		victim.underwear = null
+		to_chat(victim, span_warning("[src]'s tendrils pull off [underwear]."))
 	else
-		var/datum/sex_controller/controller = victim.sexcon
-		if(!istype(controller) || controller.knotted_status != KNOTTED_NULL || !victim.get_bodypart(BODY_ZONE_PRECISE_GROIN) || (controller.has_chastity_anal() && (!victim.getorganslot(ORGAN_SLOT_VAGINA) || controller.has_chastity_vagina())))
-			end_maneater_encounter()
-			return
 		if(!encounter_eggs_done)
 			var/egg_count = victim.implanted_egg_count()
 			if(egg_count < OVI_HOST_MAX_EGGS)
@@ -243,11 +256,37 @@
 	if(encounter_victim == victim)
 		encounter_timer = addtimer(CALLBACK(src, PROC_REF(advance_maneater_encounter), victim), MANEATER_ENCOUNTER_INTERVAL, TIMER_STOPPABLE)
 
-/obj/structure/flora/roguegrass/maneater/real/proc/find_encounter_armor(mob/living/carbon/human/victim)
-	for(var/obj/item/clothing/covering in victim.get_equipped_items(include_pockets = FALSE, include_beltslots = FALSE))
-		if(!QDELETED(covering) && !covering.obj_broken && covering.obj_integrity > 0 && covering.surgery_cover && (covering.body_parts_covered_dynamic & GROIN))
+/obj/structure/flora/roguegrass/maneater/real/proc/find_encounter_covering(mob/living/carbon/human/victim)
+	for(var/obj/item/covering in victim.get_equipped_items(include_pockets = FALSE, include_beltslots = FALSE))
+		if(!QDELETED(covering) && covering.surgery_cover && zone2covered(BODY_ZONE_PRECISE_GROIN, covering.body_parts_covered_dynamic))
 			return covering
 	return null
+
+/obj/structure/flora/roguegrass/maneater/real/proc/clear_encounter_covering(mob/living/carbon/human/victim, obj/item/covering)
+	if(HAS_TRAIT(covering, TRAIT_NODROP) || (covering.item_flags & DROPDEL))
+		return FALSE
+
+	var/obj/item/clothing/armor = covering
+	var/break_threshold
+	if(istype(armor) && armor.armor_class != ARMOR_CLASS_NONE && !armor.obj_broken)
+		break_threshold = armor.integrity_failure * armor.max_integrity
+		if(break_threshold <= 0 || armor.obj_integrity <= 0 || (armor.resistance_flags & INDESTRUCTIBLE))
+			return FALSE
+		to_chat(victim, span_warning("[src]'s tendrils gnaw at [armor]."))
+		var/damage = armor.run_obj_armor(MANEATER_ARMOR_DAMAGE, BRUTE, BCLASS_CUT, armor_penetration = 0)
+		if(damage < DAMAGE_PRECISION)
+			return FALSE
+		if(armor.obj_integrity - damage > break_threshold)
+			return armor.take_damage(MANEATER_ARMOR_DAMAGE, BRUTE, BCLASS_CUT) > 0
+
+	if(!victim.dropItemToGround(covering) || QDELETED(covering) || covering.loc != get_turf(victim))
+		return FALSE
+	if(break_threshold)
+		// Break the armor after dropping it to keep it repairable and avoid flinging it.
+		armor.obj_integrity = min(armor.obj_integrity, break_threshold)
+		armor.obj_break(BCLASS_CUT)
+	to_chat(victim, span_warning("[src]'s tendrils pull off [covering]."))
+	return TRUE
 
 /obj/structure/flora/roguegrass/maneater/real/proc/apply_maneater_encounter_effects(mob/living/carbon/human/victim)
 	switch(encounter_effect_step)
