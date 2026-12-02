@@ -274,7 +274,7 @@
 		next_delay = MANEATER_IMPLANT_INTERVAL
 	else if(!encounter_announced_implant)
 		encounter_announced_implant = TRUE
-		maneater_encounter_message(victim, span_love("[src]'s tendrils push into [victim]."), span_love("I feel [src]'s tendrils push into me."))
+		maneater_encounter_message(victim, span_love("[src]'s tendrils push into [victim]."), span_love(span_reallybig("I feel [src]'s tendrils push into me!!")))
 		next_delay = MANEATER_IMPLANT_INTERVAL
 	else
 		if(!victim.receive_implanted_eggs(1, get_oviposition_egg_appearance(list("appearance" = "Small", "color" = COLOR_GREEN), null)))
