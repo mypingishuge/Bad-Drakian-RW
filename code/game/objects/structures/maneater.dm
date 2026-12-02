@@ -281,6 +281,7 @@
 			end_maneater_encounter()
 			return
 		encounter_eggs_implanted++
+		controller.set_arousal(controller.arousal + 5)
 		maneater_encounter_message(victim, span_love("[victim] flinches as an egg settles inside them."), span_love("I feel an egg settle heavily inside me."))
 		apply_maneater_encounter_effects(victim, groin, implant_site)
 		var/obj/item/bodypart/chest = victim.get_bodypart(BODY_ZONE_CHEST)
