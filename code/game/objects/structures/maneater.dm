@@ -2,6 +2,7 @@
 #define MANEATER_IMPLANT_INTERVAL (1 SECONDS)
 #define MANEATER_ENCOUNTER_LIMIT (60 SECONDS)
 #define MANEATER_CHEW_DAMAGE 20
+#define MANEATER_IMPLANT_DAMAGE 10
 #define MANEATER_EGG_LIMIT 12
 #define MANEATER_LEAK_PER_EGG (5 MINUTES)
 
@@ -278,6 +279,9 @@
 			maneater_encounter_message(victim, span_love("[src]'s tendrils push into [victim]."), span_love("I feel [src]'s tendrils push into me."))
 		maneater_encounter_message(victim, span_love("[victim] flinches as an egg settles inside them."), span_love("I feel an egg settle heavily inside me."))
 		apply_maneater_encounter_effects(victim, groin, implant_site)
+		var/obj/item/bodypart/chest = victim.get_bodypart(BODY_ZONE_CHEST)
+		if(chest?.receive_damage(brute = MANEATER_IMPLANT_DAMAGE))
+			victim.update_damage_overlays()
 		if(egg_count + 1 >= MANEATER_EGG_LIMIT)
 			end_maneater_encounter()
 			return
@@ -328,7 +332,7 @@
 	apply_creampie_drip(victim, implant_site, use_long = TRUE, added_duration = MANEATER_LEAK_PER_EGG, load_color = load_color, silent = encounter_eggs_implanted < 3)
 	switch(encounter_eggs_implanted)
 		if(1)
-			if(victim.client?.prefs?.extreme_erp && !HAS_TRAIT(victim, TRAIT_RESILIENT_LOVER) && !victim.has_wound(/datum/wound/fracture/groin))
+			if(victim.client?.prefs?.extreme_erp && HAS_TRAIT(victim, TRAIT_POPPABLE) && !HAS_TRAIT(victim, TRAIT_RESILIENT_LOVER) && !victim.has_wound(/datum/wound/fracture/groin))
 				if(groin.add_wound(/datum/wound/fracture/groin))
 					maneater_encounter_message(victim, span_danger("[victim] jerks as their pelvis cracks."), span_danger("I feel a sharp crack in my pelvis."), extreme_only = TRUE)
 		if(2)
@@ -499,5 +503,6 @@
 #undef MANEATER_IMPLANT_INTERVAL
 #undef MANEATER_ENCOUNTER_LIMIT
 #undef MANEATER_CHEW_DAMAGE
+#undef MANEATER_IMPLANT_DAMAGE
 #undef MANEATER_EGG_LIMIT
 #undef MANEATER_LEAK_PER_EGG
