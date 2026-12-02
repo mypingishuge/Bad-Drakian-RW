@@ -1,5 +1,5 @@
 #define MANEATER_ENCOUNTER_INTERVAL (3 SECONDS)
-#define MANEATER_IMPLANT_INTERVAL (1 SECONDS)
+#define MANEATER_IMPLANT_INTERVAL (2 SECONDS)
 #define MANEATER_ENCOUNTER_LIMIT (60 SECONDS)
 #define MANEATER_CHEW_DAMAGE 20
 #define MANEATER_IMPLANT_DAMAGE 10
@@ -33,6 +33,7 @@
 	var/encounter_timer
 	var/encounter_deadline
 	var/encounter_eggs_implanted
+	var/encounter_announced_implant = FALSE
 
 /obj/structure/flora/roguegrass/maneater/real/process()
 	if(seednutrition >= max_seednutrition)
@@ -189,6 +190,7 @@
 	encounter_victim = victim
 	encounter_deadline = world.time + MANEATER_ENCOUNTER_LIMIT
 	encounter_eggs_implanted = 0
+	encounter_announced_implant = FALSE
 	RegisterSignal(victim, list(COMSIG_MOB_LOGOUT, COMSIG_LIVING_DEATH), PROC_REF(on_encounter_victim_lost))
 	visible_message(span_warningbig("[src] holds [victim] tightly in its tendrils!"))
 	encounter_timer = addtimer(CALLBACK(src, PROC_REF(advance_maneater_encounter), victim), MANEATER_ENCOUNTER_INTERVAL, TIMER_STOPPABLE)
@@ -270,13 +272,15 @@
 		victim.underwear = null
 		maneater_encounter_message(victim, span_warning("[src]'s tendrils pull off [victim]'s [underwear]."), span_warning("[src]'s tendrils pull off my [underwear]."))
 		next_delay = MANEATER_IMPLANT_INTERVAL
+	else if(!encounter_announced_implant)
+		encounter_announced_implant = TRUE
+		maneater_encounter_message(victim, span_love("[src]'s tendrils push into [victim]."), span_love("I feel [src]'s tendrils push into me."))
+		next_delay = MANEATER_IMPLANT_INTERVAL
 	else
 		if(!victim.receive_implanted_eggs(1, get_oviposition_egg_appearance(list("appearance" = "Small", "color" = COLOR_GREEN), null)))
 			end_maneater_encounter()
 			return
 		encounter_eggs_implanted++
-		if(encounter_eggs_implanted == 1)
-			maneater_encounter_message(victim, span_love("[src]'s tendrils push into [victim]."), span_love("I feel [src]'s tendrils push into me."))
 		maneater_encounter_message(victim, span_love("[victim] flinches as an egg settles inside them."), span_love("I feel an egg settle heavily inside me."))
 		apply_maneater_encounter_effects(victim, groin, implant_site)
 		var/obj/item/bodypart/chest = victim.get_bodypart(BODY_ZONE_CHEST)
