@@ -1,0 +1,88 @@
+PASS rank-five wearer gains exactly one rank in all three skills
+
+PASS rank-five cleanup restores all three skills and Perception
+
+PASS removal preserves both existing and newly earned XP
+
+PASS same item grants fresh bonuses for different ranks
+
+PASS second wear removes two ranks and preserves a Legendary skill
+
+PASS holding Sharpshooting grants no bonuses
+
+PASS taking off one Featherstep item keeps the other trait source
+
+PASS taking off the last Featherstep item clears the trait
+
+PASS taking off one Longstriding item keeps the other trait source
+
+PASS taking off the last Longstriding item clears the trait
+
+PASS Nimble Fingers does not rewrite Legendary stealing experience
+
+PASS Nimble Fingers grants the next wearer their own bonuses
+
+PASS Nimble Fingers clears the next wearer's bonuses
+
+PASS Unbreaking adds fifty current and maximum integrity
+
+PASS two worn pieces contribute their own fire protection
+
+PASS dropping one item keeps the other source
+
+PASS gaining silver weakness clears worn fire protection
+
+PASS already silver-weak wearer gains no protection
+
+PASS holding Fire Resistance grants no protection
+
+PASS new wearer can receive fire protection
+
+PASS final removal clears protection and listener
+
+PASS Chaos Storm uses the confirmed-hit ten-second gate
+
+PASS Chaos Storm forces the target to fall
+
+PASS fall roll adds no damage, timed knockdown, or disarm
+
+PASS the target can leave the resting stance immediately
+
+PASS buckled targets cannot be knocked into resting
+
+PASS stun-immune targets cannot be knocked into resting
+
+PASS stun absorption prevents the fall
+
+PASS the four other Chaos Storm rolls retain their effects
+
+PASS Featherstep accepts shoes, rings, and psicrosses
+
+PASS Nimble Fingers accepts gloves, rings, and psicrosses
+
+PASS Longstriding accepts shoes, rings, and psicrosses
+
+PASS remaining Sharpshooting piece keeps its bonus at the cap
+
+PASS removing both Sharpshooting pieces restores earned XP
+
+PASS removing the second Sharpshooting piece keeps the first bonus
+
+PASS Fire Resistance rejects pocket 24
+
+PASS Fire Resistance rejects pocket 25
+
+PASS Fire Resistance rejects pocket 26
+
+PASS Fire Resistance rejects nested storage
+
+PASS Chaos Storm rejects an Off Balance no-op
+
+PASS Chaos Storm extends a shorter Off Balance
+
+PASS Xylix Grace respects the displayed Fortune cap
+
+PASS Xylix Grace preserves another bonus at the cap
+
+PASS removing the other bonus restores baseline Fortune
+

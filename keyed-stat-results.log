@@ -1,0 +1,246 @@
+PASS gameplay /datum/magic_item/superior/featherstep older first first piece (20, 1) expected (20, 1)
+
+PASS key /datum/magic_item/superior/featherstep older first first contribution
+
+PASS gameplay /datum/magic_item/superior/featherstep older first duplicate equip (20, 1) expected (20, 1)
+
+PASS gameplay /datum/magic_item/superior/featherstep older first both pieces stack (20, 2) expected (20, 2)
+
+PASS key /datum/magic_item/superior/featherstep older first second contribution
+
+PASS key /datum/magic_item/superior/featherstep older first two distinct active keys
+
+PASS gameplay /datum/magic_item/superior/featherstep older first remaining piece and independent bonus (20, 2) expected (20, 2)
+
+PASS key /datum/magic_item/superior/featherstep older first removed key absent
+
+PASS key /datum/magic_item/superior/featherstep older first remaining key intact
+
+PASS gameplay /datum/magic_item/superior/featherstep older first duplicate drop (20, 2) expected (20, 2)
+
+PASS gameplay /datum/magic_item/superior/featherstep older first transfer grants the new wearer their bonus (11, 0) expected (11, 0)
+
+PASS key /datum/magic_item/superior/featherstep older first transfer registers on the recipient
+
+PASS gameplay /datum/magic_item/superior/featherstep older first last piece leaves the independent bonus (20, 1) expected (20, 1)
+
+PASS key /datum/magic_item/superior/featherstep older first all equipment keys gone
+
+PASS gameplay /datum/magic_item/superior/featherstep older first recipient cleanup restores baseline (10, 0) expected (10, 0)
+
+PASS key /datum/magic_item/superior/featherstep older first recipient has no expired keys
+
+PASS gameplay /datum/magic_item/superior/featherstep older first baseline restored (20, 0) expected (20, 0)
+
+PASS gameplay /datum/magic_item/superior/featherstep older first re-equip registers again (20, 1) expected (20, 1)
+
+PASS gameplay /datum/magic_item/superior/featherstep older first re-equip cleanup restores baseline (20, 0) expected (20, 0)
+
+PASS gameplay /datum/magic_item/greater/sharpshooter older first first piece (20, 2) expected (20, 2)
+
+PASS key /datum/magic_item/greater/sharpshooter older first first contribution
+
+PASS gameplay /datum/magic_item/greater/sharpshooter older first duplicate equip (20, 2) expected (20, 2)
+
+PASS gameplay /datum/magic_item/greater/sharpshooter older first both pieces stack (20, 4) expected (20, 4)
+
+PASS key /datum/magic_item/greater/sharpshooter older first second contribution
+
+PASS key /datum/magic_item/greater/sharpshooter older first two distinct active keys
+
+PASS gameplay /datum/magic_item/greater/sharpshooter older first remaining piece and independent bonus (20, 3) expected (20, 3)
+
+PASS key /datum/magic_item/greater/sharpshooter older first removed key absent
+
+PASS key /datum/magic_item/greater/sharpshooter older first remaining key intact
+
+PASS gameplay /datum/magic_item/greater/sharpshooter older first duplicate drop (20, 3) expected (20, 3)
+
+PASS gameplay /datum/magic_item/greater/sharpshooter older first transfer grants the new wearer their bonus (12, 0) expected (12, 0)
+
+PASS key /datum/magic_item/greater/sharpshooter older first transfer registers on the recipient
+
+PASS gameplay /datum/magic_item/greater/sharpshooter older first last piece leaves the independent bonus (20, 1) expected (20, 1)
+
+PASS key /datum/magic_item/greater/sharpshooter older first all equipment keys gone
+
+PASS gameplay /datum/magic_item/greater/sharpshooter older first recipient cleanup restores baseline (10, 0) expected (10, 0)
+
+PASS key /datum/magic_item/greater/sharpshooter older first recipient has no expired keys
+
+PASS gameplay /datum/magic_item/greater/sharpshooter older first baseline restored (20, 0) expected (20, 0)
+
+PASS gameplay /datum/magic_item/greater/sharpshooter older first re-equip registers again (20, 2) expected (20, 2)
+
+PASS gameplay /datum/magic_item/greater/sharpshooter older first re-equip cleanup restores baseline (20, 0) expected (20, 0)
+
+PASS gameplay /datum/magic_item/mundane/xylix older first first piece (20, 1) expected (20, 1)
+
+PASS key /datum/magic_item/mundane/xylix older first first contribution
+
+PASS gameplay /datum/magic_item/mundane/xylix older first duplicate equip (20, 1) expected (20, 1)
+
+PASS gameplay /datum/magic_item/mundane/xylix older first both pieces stack (20, 2) expected (20, 2)
+
+PASS key /datum/magic_item/mundane/xylix older first second contribution
+
+PASS key /datum/magic_item/mundane/xylix older first two distinct active keys
+
+PASS gameplay /datum/magic_item/mundane/xylix older first remaining piece and independent bonus (20, 2) expected (20, 2)
+
+PASS key /datum/magic_item/mundane/xylix older first removed key absent
+
+PASS key /datum/magic_item/mundane/xylix older first remaining key intact
+
+PASS gameplay /datum/magic_item/mundane/xylix older first duplicate drop (20, 2) expected (20, 2)
+
+PASS gameplay /datum/magic_item/mundane/xylix older first transfer grants the new wearer their bonus (11, 0) expected (11, 0)
+
+PASS key /datum/magic_item/mundane/xylix older first transfer registers on the recipient
+
+PASS gameplay /datum/magic_item/mundane/xylix older first last piece leaves the independent bonus (20, 1) expected (20, 1)
+
+PASS key /datum/magic_item/mundane/xylix older first all equipment keys gone
+
+PASS gameplay /datum/magic_item/mundane/xylix older first recipient cleanup restores baseline (10, 0) expected (10, 0)
+
+PASS key /datum/magic_item/mundane/xylix older first recipient has no expired keys
+
+PASS gameplay /datum/magic_item/mundane/xylix older first baseline restored (20, 0) expected (20, 0)
+
+PASS gameplay /datum/magic_item/mundane/xylix older first re-equip registers again (20, 1) expected (20, 1)
+
+PASS gameplay /datum/magic_item/mundane/xylix older first re-equip cleanup restores baseline (20, 0) expected (20, 0)
+
+PASS gameplay /datum/magic_item/superior/featherstep newer first first piece (20, 1) expected (20, 1)
+
+PASS key /datum/magic_item/superior/featherstep newer first first contribution
+
+PASS gameplay /datum/magic_item/superior/featherstep newer first duplicate equip (20, 1) expected (20, 1)
+
+PASS gameplay /datum/magic_item/superior/featherstep newer first both pieces stack (20, 2) expected (20, 2)
+
+PASS key /datum/magic_item/superior/featherstep newer first second contribution
+
+PASS key /datum/magic_item/superior/featherstep newer first two distinct active keys
+
+PASS gameplay /datum/magic_item/superior/featherstep newer first remaining piece and independent bonus (20, 2) expected (20, 2)
+
+PASS key /datum/magic_item/superior/featherstep newer first removed key absent
+
+PASS key /datum/magic_item/superior/featherstep newer first remaining key intact
+
+PASS gameplay /datum/magic_item/superior/featherstep newer first duplicate drop (20, 2) expected (20, 2)
+
+PASS gameplay /datum/magic_item/superior/featherstep newer first transfer grants the new wearer their bonus (11, 0) expected (11, 0)
+
+PASS key /datum/magic_item/superior/featherstep newer first transfer registers on the recipient
+
+PASS gameplay /datum/magic_item/superior/featherstep newer first last piece leaves the independent bonus (20, 1) expected (20, 1)
+
+PASS key /datum/magic_item/superior/featherstep newer first all equipment keys gone
+
+PASS gameplay /datum/magic_item/superior/featherstep newer first recipient cleanup restores baseline (10, 0) expected (10, 0)
+
+PASS key /datum/magic_item/superior/featherstep newer first recipient has no expired keys
+
+PASS gameplay /datum/magic_item/superior/featherstep newer first baseline restored (20, 0) expected (20, 0)
+
+PASS gameplay /datum/magic_item/superior/featherstep newer first re-equip registers again (20, 1) expected (20, 1)
+
+PASS gameplay /datum/magic_item/superior/featherstep newer first re-equip cleanup restores baseline (20, 0) expected (20, 0)
+
+PASS gameplay /datum/magic_item/greater/sharpshooter newer first first piece (20, 2) expected (20, 2)
+
+PASS key /datum/magic_item/greater/sharpshooter newer first first contribution
+
+PASS gameplay /datum/magic_item/greater/sharpshooter newer first duplicate equip (20, 2) expected (20, 2)
+
+PASS gameplay /datum/magic_item/greater/sharpshooter newer first both pieces stack (20, 4) expected (20, 4)
+
+PASS key /datum/magic_item/greater/sharpshooter newer first second contribution
+
+PASS key /datum/magic_item/greater/sharpshooter newer first two distinct active keys
+
+PASS gameplay /datum/magic_item/greater/sharpshooter newer first remaining piece and independent bonus (20, 3) expected (20, 3)
+
+PASS key /datum/magic_item/greater/sharpshooter newer first removed key absent
+
+PASS key /datum/magic_item/greater/sharpshooter newer first remaining key intact
+
+PASS gameplay /datum/magic_item/greater/sharpshooter newer first duplicate drop (20, 3) expected (20, 3)
+
+PASS gameplay /datum/magic_item/greater/sharpshooter newer first transfer grants the new wearer their bonus (12, 0) expected (12, 0)
+
+PASS key /datum/magic_item/greater/sharpshooter newer first transfer registers on the recipient
+
+PASS gameplay /datum/magic_item/greater/sharpshooter newer first last piece leaves the independent bonus (20, 1) expected (20, 1)
+
+PASS key /datum/magic_item/greater/sharpshooter newer first all equipment keys gone
+
+PASS gameplay /datum/magic_item/greater/sharpshooter newer first recipient cleanup restores baseline (10, 0) expected (10, 0)
+
+PASS key /datum/magic_item/greater/sharpshooter newer first recipient has no expired keys
+
+PASS gameplay /datum/magic_item/greater/sharpshooter newer first baseline restored (20, 0) expected (20, 0)
+
+PASS gameplay /datum/magic_item/greater/sharpshooter newer first re-equip registers again (20, 2) expected (20, 2)
+
+PASS gameplay /datum/magic_item/greater/sharpshooter newer first re-equip cleanup restores baseline (20, 0) expected (20, 0)
+
+PASS gameplay /datum/magic_item/mundane/xylix newer first first piece (20, 1) expected (20, 1)
+
+PASS key /datum/magic_item/mundane/xylix newer first first contribution
+
+PASS gameplay /datum/magic_item/mundane/xylix newer first duplicate equip (20, 1) expected (20, 1)
+
+PASS gameplay /datum/magic_item/mundane/xylix newer first both pieces stack (20, 2) expected (20, 2)
+
+PASS key /datum/magic_item/mundane/xylix newer first second contribution
+
+PASS key /datum/magic_item/mundane/xylix newer first two distinct active keys
+
+PASS gameplay /datum/magic_item/mundane/xylix newer first remaining piece and independent bonus (20, 2) expected (20, 2)
+
+PASS key /datum/magic_item/mundane/xylix newer first removed key absent
+
+PASS key /datum/magic_item/mundane/xylix newer first remaining key intact
+
+PASS gameplay /datum/magic_item/mundane/xylix newer first duplicate drop (20, 2) expected (20, 2)
+
+PASS gameplay /datum/magic_item/mundane/xylix newer first transfer grants the new wearer their bonus (11, 0) expected (11, 0)
+
+PASS key /datum/magic_item/mundane/xylix newer first transfer registers on the recipient
+
+PASS gameplay /datum/magic_item/mundane/xylix newer first last piece leaves the independent bonus (20, 1) expected (20, 1)
+
+PASS key /datum/magic_item/mundane/xylix newer first all equipment keys gone
+
+PASS gameplay /datum/magic_item/mundane/xylix newer first recipient cleanup restores baseline (10, 0) expected (10, 0)
+
+PASS key /datum/magic_item/mundane/xylix newer first recipient has no expired keys
+
+PASS gameplay /datum/magic_item/mundane/xylix newer first baseline restored (20, 0) expected (20, 0)
+
+PASS gameplay /datum/magic_item/mundane/xylix newer first re-equip registers again (20, 1) expected (20, 1)
+
+PASS gameplay /datum/magic_item/mundane/xylix newer first re-equip cleanup restores baseline (20, 0) expected (20, 0)
+
+PASS gameplay negative contribution applies (6, 0) expected (6, 0)
+
+PASS key negative amount recorded
+
+PASS gameplay duplicate key leaves the original amount (6, 0) expected (6, 0)
+
+PASS gameplay negative contribution removed by recorded amount (10, 0) expected (10, 0)
+
+PASS gameplay other stat key stays active (12, 0) expected (12, 0)
+
+PASS cleanup expired existing API key deleted
+
+PASS gameplay duplicate removal leaves stat alone (10, 0) expected (10, 0)
+
+PASS gameplay repeated apply and remove restores baseline (10, 0) expected (10, 0)
+
+PASS cleanup no expired keys accumulate
+

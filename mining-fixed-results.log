@@ -1,0 +1,48 @@
+PASS gameplay non-hand equip gives no bonus (20, 0) expected (20, 0)
+
+PASS gameplay Legendary holder gets Willpower (20, 1) expected (20, 1)
+
+PASS key Legendary holder owns Willpower key
+
+PASS gameplay Legendary holder gains zero temporary XP
+
+PASS gameplay Legendary holder loses only pick Willpower (20, 0) expected (20, 0)
+
+PASS gameplay Legendary Willpower key deleted
+
+PASS gameplay Legendary holder retains exact XP
+
+PASS gameplay lower-rank recipient gets Willpower (20, 1) expected (20, 1)
+
+PASS key lower-rank recipient owns Willpower key
+
+PASS gameplay lower-rank recipient gets one temporary rank
+
+PASS gameplay duplicate hand equip cannot repeat the boost (20, 1) expected (20, 1)
+
+PASS gameplay duplicate equip cannot repeat temporary XP
+
+PASS gameplay Legendary to apprentice transfer keeps 340 original plus 43 earned XP
+
+PASS gameplay dropping the pick preserves an independent Willpower source (20, 2) expected (20, 2)
+
+PASS gameplay drop deletes only the pick Willpower key
+
+PASS gameplay duplicate drop cannot deduct XP again
+
+PASS gameplay last source gone returns to baseline (20, 0) expected (20, 0)
+
+PASS gameplay all Willpower keys gone
+
+PASS gameplay fresh pick boosts Master to Legendary
+
+PASS gameplay fresh pick keeps a Legendary rank earned with real XP
+
+PASS gameplay two held picks stack Willpower at the cap (20, 2) expected (20, 2)
+
+PASS gameplay removing either pick leaves the other bonus (20, 1) expected (20, 1)
+
+PASS gameplay both picks dropped restore Willpower (20, 0) expected (20, 0)
+
+PASS gameplay both picks dropped restore XP and delete both keys
+

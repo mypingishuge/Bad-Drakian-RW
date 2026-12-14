@@ -1,0 +1,52 @@
+PASS duplicate Infernal Flame scroll rejects the same armor
+
+PASS different armor effects can share an item
+
+PASS duplicate Freezing scroll rejects the same armor
+
+PASS weapons and self hits do not retaliate
+
+PASS pocketed clothing does not retaliate
+
+PASS ranged and harmless item uses do not trigger armor
+
+PASS utility attack override never activates retaliation
+
+PASS failed ignition spends no cooldown and restores stacks
+
+PASS Infernal Flame armor ignites the attacker with ten stacks
+
+PASS Infernal Flame writes the exact one-minute cooldown
+
+PASS Infernal Flame cannot repeat while cooling down
+
+PASS Infernal Flame armor cooldown is per enchanted item
+
+PASS Infernal Flame can retaliate when cooldown expires
+
+PASS rejected chill spends no cooldown
+
+PASS Freezing armor applies minus three Speed for twenty seconds
+
+PASS Freezing applies the greater cold tint
+
+PASS Freezing writes the exact twenty-second armor cooldown
+
+PASS Freezing does not reapply before cooldown expires
+
+PASS refreshing greater cold spends the other item's cooldown
+
+PASS ordinary cold cannot overwrite greater cold tint
+
+PASS removing greater cold restores a remaining ordinary cold tint
+
+PASS removing the last chill clears its tint
+
+PASS weapon cooldowns stay at twenty seconds
+
+PASS Freezing projectile uses ice immobilization
+
+PASS Infernal Flame projectile uses the offensive fire effect
+
+PASS dropping armor removes its melee listener
+

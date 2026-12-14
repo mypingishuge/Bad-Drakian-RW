@@ -1,0 +1,24 @@
+PASS unlit iron converts from range five to ten
+
+PASS application keeps the lantern unlit and preserves color
+
+PASS normal lighting uses the extended range
+
+PASS extinguishing preserves the stored extended range
+
+PASS second scroll is preserved and does not stack
+
+PASS already-lit ancient lantern doubles its effective range and refreshes holder lighting
+
+PASS extended overlay scales both visual axes
+
+PASS void lamptern is ineligible
+
+PASS clothing is ineligible
+
+PASS unenchanted lights retain the normal cap
+
+PASS spent torch is ineligible
+
+PASS empty refillable pumpkin can be enchanted without lighting it
+
