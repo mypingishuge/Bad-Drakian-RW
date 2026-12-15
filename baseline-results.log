@@ -1,0 +1,12 @@
+FAIL self use requires opt-in
+
+FAIL Feminine can change to Masculine in one dose
+
+FAIL late interruption never applies either choice
+
+FAIL opt-in survives save and reload
+
+PASS opt-out survives save and reload
+
+PASS missing option defaults off
+

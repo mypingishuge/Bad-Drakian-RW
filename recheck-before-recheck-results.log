@@ -1,0 +1,92 @@
+PASS self use requires opt-in
+
+PASS Feminine can change to Masculine in one dose
+
+PASS late interruption never applies either choice
+
+PASS opt-in survives save and reload
+
+PASS opt-out survives save and reload
+
+PASS missing option defaults off
+
+PASS Masculine can change to Feminine
+
+PASS use on another character is handled and spends one dose
+
+PASS all prompts go to the recipient
+
+PASS applicator needs no opt-in and stays unchanged
+
+PASS both choices apply together after the delay
+
+PASS opted-out target gets no prompt or change
+
+PASS unconscious target gets no prompt
+
+PASS clientless target gets no prompt or effect
+
+PASS refusal releases both locks and keeps the dose
+
+PASS same dose can be used after refusal
+
+PASS keeping both existing options does not spend dust
+
+PASS frame-only choice preserves pronouns
+
+PASS pronouns-only choice preserves frame
+
+PASS cancelling pronoun choice preserves body and dose
+
+PASS cancelling frame choice preserves body and dose
+
+PASS opt_out during final delay cancels and releases locks
+
+PASS disconnect during final delay cancels and releases locks
+
+PASS move during final delay cancels and releases locks
+
+PASS drop during final delay cancels and releases locks
+
+PASS die during final delay cancels and releases locks
+
+PASS changing client during selection cancels
+
+PASS deleting the item during selection clears target lock
+
+PASS another dose cannot prompt a busy recipient
+
+PASS same dose cannot start a second application
+
+PASS unreachable target gets no prompt
+
+PASS parent pre-attack veto is honored
+
+PASS walk_and_return cannot resume the interrupted application
+
+PASS walk_and_return removes the temporary signal observers
+
+PASS drop_and_pick_up cannot resume the interrupted application
+
+PASS drop_and_pick_up removes the temporary signal observers
+
+PASS logout_and_return cannot resume the interrupted application
+
+PASS logout_and_return removes the temporary signal observers
+
+PASS body without selectable frames can change pronouns
+
+PASS agender species skips the frame prompt and keeps unused dust
+
+FAIL an external update matching both choices leaves the dose unused
+
+PASS with one choice matched externally the remaining change spends one dose
+
+FAIL a selection that becomes different during the delay is applied
+
+PASS keep-current preserves a separate update during the delay
+
+PASS quirk costs two QP and adds three stash entries
+
+PASS all three stash entries grant real single-use Sui Dust
+
