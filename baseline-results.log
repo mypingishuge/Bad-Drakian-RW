@@ -1,0 +1,40 @@
+PASS gameplay unboosted Master banks Mining XP
+
+PASS gameplay Master has a positive bank limit
+
+PASS gameplay enchanted Master mines as Legendary
+
+FAIL gameplay pick leaves permanent XP unchanged while held
+
+FAIL gameplay dream progression uses real Master rank
+
+FAIL gameplay boosted Master keeps the real bank limit
+
+FAIL gameplay boosted Master banks new XP and keeps pre-equip XP
+
+FAIL gameplay boosted Master can fill and cannot exceed the bank
+
+FAIL gameplay boosted Master can qualify for the real Legendary upgrade
+
+PASS gameplay dropping pick restores Master gameplay rank and preserves permanent XP
+
+FAIL gameplay dropping pick keeps the earned bank
+
+PASS gameplay natural Legendary stays Legendary while holding the handed-off pick
+
+PASS gameplay natural Legendary with a pick cannot bank Mining XP
+
+PASS gameplay natural Legendary has no further upgrade
+
+PASS gameplay natural Legendary without a pick cannot bank Mining XP
+
+PASS gameplay pick still grants one gameplay rank below Master
+
+FAIL gameplay boosted Novice earns regular XP using real rank
+
+FAIL gameplay handoff and drop preserve Novice progress
+
+PASS gameplay pick cannot bypass the existing Mining trait cap
+
+PASS gameplay other skill uses its existing progression
+
