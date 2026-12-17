@@ -1,0 +1,8 @@
+Original clipper
+FAIL standing orders at the default limit: 5 new standing orders (1 URGENT) - <font color='#c44'>Shortages: Cattle Murrain</font> - <font color='#5cb85c'... != 5 new standing orders (1 URGENT) - <font color='#c44'>Shortages: Cattle Murrain</font> - <font color='#5cb85c'>Gluts: Example</font>.
+FAIL standing orders cut inside green text: 5 new standing orders (1 URGENT) - <font color='#c44'>Shortages: Cattle Murrain</font> - <font color='#5cb85c'... != 5 new standing orders (1 URGENT) - <font color='#c44'>Shortages: Cattle Murrain</font> - <font color='#5cb85c'>Gluts: Example, Imported cloth, Gold coins, Fre...</font>
+FAIL standing orders cut before the green tag: 5 new standing orders (1 URGENT) - <font color='#c44'>Shortages... != 5 new standing orders (1 URGENT) - <font color='#c44'>Shortages: Cattle Murrain</font> - ...
+RESULT 8/28 passing (client measurement: no)
+
+Draft clipper
+RESULT 28/28 passing (client measurement: yes)
